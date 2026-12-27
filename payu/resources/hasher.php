@@ -81,11 +81,17 @@ function validate_hash($params)
       $udf4 = $params["udf4"];
       $udf5 = $params["udf5"];
       $additional_charge = $params["additional_charge"];
-      $payhash_str = $salt.'|'.$status.'|||||||||||'.$email.'|'.$firstname.'|'.$productinfo.'|'.$amount.'|'.$txnid.'|'.$key;
+      // The documented reverse hash carries the five user-defined fields:
+      // sha512(SALT|status||||||udf5|udf4|udf3|udf2|udf1|email|firstname|productinfo|amount|txnid|key)
+      // With every udf empty the sequence is unchanged, which is why the
+      // literal pipe run below used to look correct.
+      $udfs = $this->checkNull($udf5) . '|' . $this->checkNull($udf4) . '|' . $this->checkNull($udf3)
+            . '|' . $this->checkNull($udf2) . '|' . $this->checkNull($udf1);
+      $payhash_str = $salt.'|'.$status.'||||||'.$udfs.'|'.$email.'|'.$firstname.'|'.$productinfo.'|'.$amount.'|'.$txnid.'|'.$key;
 
       if ($params["additional_charge"] != '')
       {
-        $payhash_str = $additional_charge.'|'.$salt.'|'.$status.'|||||||||||'.$email.'|'.$firstname.'|'.$productinfo.'|'.$amount.'|'.$txnid.'|'.$key;
+        $payhash_str = $additional_charge.'|'.$salt.'|'.$status.'||||||'.$udfs.'|'.$email.'|'.$firstname.'|'.$productinfo.'|'.$amount.'|'.$txnid.'|'.$key;
 
       }
       // echo $additional_charge;
